@@ -4,8 +4,10 @@ python3 cachot_tours.py 1|2|3|4 <png> (la pièce seule, son pied dans le texte `
 import sys; sys.dont_write_bytecode = True
 import os; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from cachot_montagnes import *
+import functools, copies as CO
+from PIL import ImageDraw
 K_, HE = .5, 74; CE = cellule()
-def prison(n, pied=0, R=56, toit_=100, angles=(-40, 0, 40), couronne=False, porte=None, entree=False):
+def prison(n, pied=0, R=56, toit_=100, angles=(-40, 0, 40), couronne=False, porte=None, entree=False, flotte=False):
     """une tour-prison : pied (sans cellule, jusqu'au sol ou à la roche), n étages de cellules, chacun sous son cordon de pierre, puis l'étage de bois et son cône, ou une couronne de créneaux"""
     k = K_; t = lambda z0, z1, e, m, **q: tour(0, 0, z0, z1, ((z0, R+e), (z1, R+e)), m, 'briques', r=R+e, g=groupe(), dt=1, k_=k, **q)
     L = [t(0, 11, 5, CREME, h=11)]+([t(11, pied, 0, SOMBRE), t(pied-8, pied, 4, CREME, h=8)] if pied > 20 else [])
@@ -21,6 +23,7 @@ def prison(n, pied=0, R=56, toit_=100, angles=(-40, 0, 40), couronne=False, port
             for a_ in angles: RP.sur_rond(im, ox, oy, 0, 0, R, a_, pied+i*HE+(11 if entree and i+a_ == 0 else 13), RP.arche(26, 40, 'vantaux', None, 'montagnes', ep=6) if entree and i+a_ == 0 else CE, k)      # entree : la porte où arrive le passage
         if couronne:      # les créneaux de devant repassent devant l'étage de bois
             g, gx, gy = rend([q for q in L if q.get('t') == 'merlon' and q['y1'] > 0], 260, 620, 60); g = ombre_nue(g); im.alpha_composite(g, (max(0, ox-gx), max(0, oy-gy))) if g.size == im.size or ox >= gx and oy >= gy else None
+        if flotte: CH.gonfanon(im, ox, oy-round(z+30+toit_)-1)
         if porte is not None: RP.sur_rond(im, ox, oy, 0, 0, R, 0, porte, RP.arche(24, 38, 'vantaux', None, 'montagnes', ep=6), k)      # la porte du chemin de ronde qui arrive
         elif pied > 90: CH.sur_rond(im, ox, oy, 0, 0, R+1, pied-24-46, FO.etendard('montagnes', 46), k)
     return rend(L, 260, 620, 60, peint=[f])
@@ -35,11 +38,14 @@ def rempart_(x0, x1, h=104, D=34, cells=()):
     w = (x1-x0)/2; L = [mur(-w, w, -D, 0, 0, h), pave(-w, w, -D, 3, 0, 14, CREME, 'maconne', h=14, l=25, g=groupe(), dt=0), pave(-w, w, -D, 0, h-1, h, CREME, 'maconne', h=9, l=25, g=groupe(), dt=1)]+RP.crenele(-w, w, 0, h, CREME)
     for x in cells: L += pose_tampon(CE, x-(x0+x1)/2, 18, 0, 2)
     return rend(L, 2*round(w)+60, h+120, 50)
-def portail_(w=74, h=128, D=44, trou=0):
+def portail_(w=74, h=128, D=44, trou=0, drap=False):
     """l'entrée : le corps de garde, sa grande porte, sa herse, la clé"""
     L = [mur(-w, w, -D, 0, 0, h), pave(-w-1.6, w+1.6, -D, 3, 0, 14, CREME, 'maconne', h=14, l=25, g=groupe(), dt=0)]+chaine(-w, w, 0, 14, h)+[pave(-w, w, -D, 0, h-1, h, CREME, 'maconne', h=9, l=25, g=groupe(), dt=1)]+(RP.crenele(-w, w, -D+5, h, CREME) if not trou else RP.crenele(-w, -trou, -D+5, h, CREME)+RP.crenele(trou, w, -D+5, h, CREME))+RP.crenele(-w, w, 0, h, CREME)
-    L += pose_tampon(RP.arche(72, 70, 'vantaux', 'haute', 'montagnes'), 0, 0, 0, 4)+[q for s in (-1, 1) for q in pose_tampon(RP.fente('montagnes'), s*55, 74, 0, 2)]
-    return rend(L, 240, 300, peint=[lambda im, ox, oy: CM.accroche(im, ox, oy-84, 'cle')])
+    L += pose_tampon(RP.arche(72, 70, 'vantaux', 'haute', 'montagnes'), 0, 0, 0, 4)+[q for s in (-1, 1) for q in pose_tampon(RP.fente('montagnes'), s*55, 74, 0, 2) if not drap]
+    def f(im, ox, oy):
+        CM.accroche(im, ox, oy-84, 'cle')
+        if drap: e = FO.etendard('montagnes', 46); [im.alpha_composite(e, (round(ox+s*57-e.width/2), round(oy-118))) for s in (-1, 1)]
+    return rend(L, 240, 300, peint=[f])
 def rocher(s, x, y, l, h, g):
     """un piton : le bloc, et deux épaules devant, d'une autre hauteur"""
     s.roc(x, y, l, h+14, g, .0, 3); s.roc(x-round(l*.34), y+24, 74, round(h*.46)//10*10, g % 5); s.roc(x+round(l*.36), y+18, 64, round(h*.32)//10*10, (g+2) % 5)
@@ -171,8 +177,25 @@ def v7():
     cascade(s, W, yc-30, 400, -5, 72); cascade(s, W, yb-40, 190, -322, 92)
     P = [(0, 84, -60, -40), *((x, 62, ya, ya-za+42) for x in (G, X)), ((G+X)/2, 215, ya, ya-zt+84), *((x, 62, yb, yb-zb+42) for x in (X, M_, G)), ((X+M_)/2, 90, yb, yb-zu+96), ((G+M_)/2, 90, yb, yb-zu+60), (G, 62, yc, yc-zc+42), (W, 34, yc-30, -40)]
     massif(s, P, -760, -62, lambda x, y, l: not (x < -372+l*.25 and y > -470) and (x/(455+l*.1))**2+((y+500)/430)**2 < 1 or y < -500 and abs(x) < 455, 3, ((110, -310, 30, ('pin', 1)), (-395, -420, 60, ('pin blanc', 0)), (150, -90, 0, ('noueux', 2)))); return s
+# ─── les pièces du vrai dessin ───
+def ombree(s, t, x, y, prof=None, z=0, dx=-9, dy=5):
+    """la pièce, et son ombre sur ce qui est derrière elle : à gauche, le jour vient de droite"""
+    i, ox, oy = t; a = np.zeros((i.height+dy, i.width, 4), np.uint8); m = np.array(i)[..., 3] > 0; b = np.zeros(a.shape[:2], bool)
+    for k in range(1, -dx+1): q = np.roll(m, -k, 1); q[:, -k:] = 0; d = round(dy*k/-dx); b[d:d+m.shape[0]] |= q
+    a[b, 3] = 88; s.met(y if prof is None else prof, Image.fromarray(a), x-ox, y-oy-z); s.b(t, x, y, prof, z)
+@functools.lru_cache(None)
+def bouche_(w=72, h=62):
+    """la bouche d'où sort l'eau : sa voûte, et dedans la paroi de brique qui s'enfonce dans le noir, l'épaisseur du mur à gauche, l'eau qui arrive"""
+    a = np.array(T.bouche(w, h)).astype(int); H_, W_ = a.shape[:2]; Y, X = np.mgrid[:H_, :W_]; d = (a[..., 3] > 0) & (np.abs(X-W_/2+.5) < w/2+1) & ((a[..., :3].max(-1) < 60) | (Y >= H_-10)) & (Y > 8)
+    i, ox, oy = rend([mur(-60, 60, -20, 0, 0, 110)], 160, 150); m = np.array(i).astype(int)[oy-20-H_:oy-20, ox-W_//2:ox-W_//2+W_, :3]; eau = np.asarray(SO.matiere('eau')).astype(int)[40:40+H_, 30:30+W_, :3]; fond = H_-24
+    v = d.copy()
+    for k in range(1, 9): v &= np.roll(d, k, 1)
+    k_ = np.select([~v & (X < W_/2), Y < fond-20, Y < fond-9], [.62, .3, .4], .5)[..., None]; c = m*k_; l = Y >= fond; c[l] = (eau*np.where(Y < fond+4, .5, np.where(Y < fond+11, .72, .95))[..., None])[l]; c[(Y == fond) & v] = (84, 150, 178); a[d, :3] = c[d].clip(6, 255)
+    return a.astype(np.uint8)
+def quelqu_un(s, qui, x, y, z, prof, vue='S'):
+    import monde as M; im = Image.new('RGBA', (120, 120)); M.pose_(im, 60, 90, M.Q(qui), vue); s.met(prof, im, x-60, y-z-90)
 # ─── la même, reprise (R, 2/1 : « la cascade est pas dingue, tu pourrais faire passer une cascade au-dessus d'un pont ; les routes et les rochers posent problème ; travailler les détails, les jonctions ») ───
-def seuil(s, x, y, z, prof): s.b(rend([pave(-36, 36, 22, 48, -18, 10, CREME, 'maconne', h=8, l=23, g=groupe(), dt=1)], 90, 120), x, y, prof, z)      # devant une porte, une dalle : l'escalier arrive dessus
+def seuil(s, x, y, z, prof): s.b(rend([pave(-36, 36, 22, 48, 0, 40, CREME, 'maconne', h=8, l=23, g=groupe(), dt=1)], 90, 160), x, y, prof, z-30)      # devant une porte, une dalle : l'escalier arrive dessus
 def cale_(s, x, y, z, prof, g=1):
     """des pierres de chaque côté du pied de la tour, jamais devant une grille ni une porte"""
     for dx, l, h in ((-74, 38, 24), (72, 38, 20)): s.roc(x+(dx if g % 2 else -dx), y+20, l, h, (g+l+h) % 10, .2, 6, z); q = s.L.pop(); s.L.append((prof+1, *q[1:]))
@@ -180,23 +203,29 @@ def bord_eau(s, x, y, prof, l, h, g): s.roc(x, y, l, h, g, .25, 6); q = s.L.pop(
 def grande_cascade(s, x, src, pont, prof, bas, w=(76, 92, 112)):
     """la cascade : elle sort d'une bouche dans la roche, tombe sur le toit du pont couvert, le couvre d'eau, retombe devant lui, puis passe derrière le pont du bas ; des rochers la bordent et la coupent"""
     t, X, Y = pont; a = np.array(t[0]).astype(int); c = a[:, t[1]+round(x-X)]; R = np.nonzero((c[:, 0] > 1.7*c[:, 2]) & (c[:, 0] > 90) & (c[:, 3] == 255))[0]; R = R[R < R[0]+70]; R = R[:np.argmax(np.append(np.diff(R), 99) > 6)+1]; a0, a1 = Y-t[2]+int(R[0]), Y-t[2]+int(R[-1])+5      # le toit, à l'écran
-    s.perce(T.bouche(w[0]-4, 62), x, prof-4-src-8, prof-4); milieu = a1+150
+    o = Image.new('RGBA', (w[2], 40)); d = ImageDraw.Draw(o); q = random.Random(4)      # l'eau de la mare frémit au pied, comme sous les cascades de l'île
+    for k in range(9): a_ = q.randint(4, w[2]-22); b_ = 4+k*3+q.randint(0, 2); d.line((a_, b_, a_+q.randint(7, 15), b_), fill=(88, 176, 192, 255) if k % 3 else (164, 224, 234, 255))
+    s.met(prof+.35, o, x-w[2]//2, bas+8)
+    s.perce(bouche_(w[0]-4, 62), x, prof-4-src-8, prof-4); milieu = a1+150
     for l, y0, y1, p in ((w[0], src, a0+5, prof), (w[1]-8, a0+3, a1, prof+.1), (w[1], a1-3, milieu+4, prof+.2), (w[2], milieu, bas, prof+.3)): cascade(s, x, p, p-y0, p-y1, l)
-    for dx, y, l, h, g in ((-w[0]/2-10, src+12, 38, 22, 3), (w[0]/2+12, src+16, 50, 24, 5), (-w[2]/2-4, milieu+16, 50, 24, 2), (w[2]/2+2, milieu+14, 50, 30, 7), (-14, milieu+10, 38, 16, 8), (-w[2]/2-10, milieu+92, 50, 34, 4), (w[2]/2+8, bas-84, 50, 34, 1), (-w[2]/2-6, bas+8, 50, 26, 6), (w[2]/2+4, bas+10, 50, 24, 9)): bord_eau(s, x+dx, y, prof+.5, l, h, g)
+    for dx, y, l, h, g in ((-w[0]/2-10, src+12, 38, 22, 3), (w[0]/2+12, src+16, 50, 24, 5), (-w[2]/2-4, milieu+16, 50, 24, 2), (w[2]/2+2, milieu+14, 50, 30, 7), (w[2]/2+8, bas-84, 50, 34, 1), (-w[2]/2-6, bas+8, 50, 26, 6), (w[2]/2+4, bas+10, 50, 24, 9)): bord_eau(s, x+dx, y, prof+.5, l, h, g)
 def v8():
-    s = Scene(1160, 1420, 580, 1360); za, zb, zc, ya, yb, yc = 106, 262, 396, -190, -400, -570; X = 268; G = -290; M_ = -30; W = -163; zt = za+HE+16; zu = zb+HE+16
-    s.b(portail_(trou=38), 0, 0, 0); s.b(passage(-40, 128, ya+4, zt), 0, -40, -38)
+    s = Scene(1160, 1420, 580, 1360); za, zb, zc, ya, yb, yc = 106, 262, 358, -190, -400, -570; X = 268; G = -290; M_ = -30; W = -163; zt = za+HE+16; zu = zb+HE+16
+    ombree(s, portail_(trou=38, drap=True), 0, 0, 0); ombree(s, passage(-40, 128, ya+4, zt), 0, -40, -38)
     for x, g in ((G, 51), (X, 73)): socle(s, x, ya-6, za, g, 150); cale_(s, x, ya, za, ya+12, g)
-    s.b(prison(2), G, ya, ya+10, za); s.b(plate(ouv=-1), X, ya, ya+10, za); m = (G+X)/2; s.b(viaduc_(G+40, X-40, zt, 3, -m, 46, za-4), m, ya+6, ya+2, za-4)
+    ombree(s, prison(2), G, ya, ya+10, za); ombree(s, plate(ouv=-1), X, ya, ya+10, za); m = (G+X)/2; ombree(s, viaduc_(G+40, X-40, zt, 3, -m, 46, za-4), m, ya+6, ya+2, za-4)
     for k, l, g in ((-1, 50, 1), (1, 70, 3)): s.roc(m+k*155/2, ya+22, l, 124, g, 0, 5)
-    s.b(passage(ya-20, zt, yb+52, zb+10, 2), X, ya-20, ya-4); seuil(s, X, yb, zb, yb+13)
+    ombree(s, passage(ya-20, zt, yb+52, zb+10, 2), X, ya-20, ya-4); seuil(s, X, yb, zb, yb+13)
     for x, g in ((X, 52), (M_, 66), (G, 59)): socle(s, x, yb-6, zb, g, 150); cale_(s, x, yb, zb, yb+12, g)
-    s.b(prison(2, entree=True), X, yb, yb+10, zb); s.b(prison(2, couronne=True), M_, yb, yb+10, zb); s.b(plate(ouv=1), G, yb, yb+10, zb)
-    s.b(viaduc(M_+40, X-40, zu, n=2, bas=zb-4), (X+M_)/2, yb+6, yb+2, zb-4); s.roc((X+M_)/2, yb+16, 92, 272, 2, 0, 5)
-    q = viaduc(G+40, M_-40, zu, toit_=True, bas=zb-4); s.b(q, (G+M_)/2, yb+6, yb+2, zb-4)
+    ombree(s, prison(2, entree=True), X, yb, yb+10, zb); ombree(s, prison(2, couronne=True), M_, yb, yb+10, zb); ombree(s, plate(ouv=1), G, yb, yb+10, zb)
+    ombree(s, viaduc(M_+40, X-40, zu, n=2, bas=zb-4), (X+M_)/2, yb+6, yb+2, zb-4); s.roc((X+M_)/2, yb+16, 92, 272, 2, 0, 5)
+    q = viaduc(G+40, M_-40, zu, toit_=True, bas=zb-4); ombree(s, q, (G+M_)/2, yb+6, yb+2, zb-4)
     grande_cascade(s, W, yc-30-410, (q, (G+M_)/2, yb+6-zb+4), yb+3, -42)
-    s.b(passage(yb-20, zu, yc+52, zc+10, 3), G, yb-20, yb-4); seuil(s, G, yc, zc, yc+13)
-    socle(s, G, yc-6, zc, 62, 150); cale_(s, G, yc, zc, yc+12, 2); s.b(prison(3, couronne=True, entree=True), G, yc, yc+10, zc)
+    ombree(s, passage(yb-20, zu, yc+52, zc+10, 3), G, yb-20, yb-4); seuil(s, G, yc, zc, yc+13)
+    socle(s, G, yc-6, zc, 62, 150); cale_(s, G, yc, zc, yc+12, 2); ombree(s, prison(3, couronne=True, entree=True, flotte=True), G, yc, yc+10, zc)
+    for x, y, l, h, g in ((-370, -164, 38, 24, 2), (-344, -150, 50, 22, 5), (-300, -138, 38, 18, 8)): s.roc(x, y, l, h, g, .25, 6)      # au pied de la première tour, la roche finit en éboulis
+    for x in (-62, 62): i, cx, cy = CO.feu(); s.met(24, i, x-cx, 24-cy)
+    quelqu_un(s, 'clotilde_hallebarde', -96, ya-4, zt, ya+2.5); quelqu_un(s, 'garnier_creneau', X+8, ya+2, zt, ya+10.5); quelqu_un(s, 'herbert_meurtriere', (X+M_)/2+20, yb-4, zu, yb+2.5)
     P = [(0, 84, -60, -40), *((x, 62, ya, ya-za+50) for x in (G, X)), (m, 215, ya, ya-zt+84), *((x, 62, yb, yb-zb+42) for x in (X, M_, G)), ((X+M_)/2, 90, yb, yb-zu+66), (G, 62, yc, yc-zc+42), (W, 44, yc-30, -30)]
     massif(s, P, -760, -62, lambda x, y, l: not (x < -355+l*.25 and y > -470) and (x/((425 if x > 0 else 440)+l*.1))**2+((y+500)/430)**2 < 1 or y < -500 and abs(x) < 440, 3, ((110, -310, 30, ('pin', 1)), (150, -90, 0, ('noueux', 2)))); return s
 def viaduc_(x0, x1, z, n, c, trou, bas):
